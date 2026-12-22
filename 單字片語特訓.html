@@ -1,0 +1,1681 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>單字片語特訓</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'media',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans TC', 'Microsoft JhengHei', 'PingFang TC', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            primary: '#4F46E5',
+            accent: '#F59E0B',
+            danger: '#EF4444',
+            success: '#10B981'
+          }
+        }
+      }
+    };
+  </script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body {
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+    @keyframes starPop {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.38) rotate(-8deg); }
+      70% { transform: scale(0.92) rotate(4deg); }
+      100% { transform: scale(1) rotate(0); }
+    }
+    .animate-star-pop {
+      animation: starPop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeSlideUp 0.25s ease-out forwards;
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-5px); }
+      40%, 80% { transform: translateX(5px); }
+    }
+    .animate-shake {
+      animation: shake 0.32s ease-in-out;
+    }
+    .pb-safe {
+      padding-bottom: max(0.65rem, env(safe-area-inset-bottom));
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col">
+
+  <!-- Desktop / Tablet Top Navigation -->
+  <header class="hidden md:block sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm">
+          <i data-lucide="sparkles" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h1 class="font-bold text-base leading-tight text-slate-900 dark:text-white">單字片語特訓</h1>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">Personal Smart Vocabulary Trainer</p>
+        </div>
+      </div>
+
+      <nav class="flex items-center gap-1.5">
+        <button data-nav="decks" class="nav-btn-desktop flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition">
+          <i data-lucide="layers" class="w-4 h-4"></i>
+          <span>首頁 / 題庫</span>
+        </button>
+        <button data-nav="import" class="nav-btn-desktop flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition">
+          <i data-lucide="plus-circle" class="w-4 h-4"></i>
+          <span>快速建題</span>
+        </button>
+        <button data-nav="quiz" class="nav-btn-desktop flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition">
+          <i data-lucide="zap" class="w-4 h-4"></i>
+          <span>進行測驗</span>
+        </button>
+        <button data-nav="notebook" class="nav-btn-desktop flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition">
+          <i data-lucide="book-marked" class="w-4 h-4"></i>
+          <span>記事本</span>
+          <span id="desktop-nb-badge" class="ml-0.5 text-xs font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300">0</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Mobile Top Header -->
+  <header class="md:hidden sticky top-0 z-20 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 px-4 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center shadow-sm">
+        <i data-lucide="sparkles" class="w-4 h-4"></i>
+      </div>
+      <h1 class="font-bold text-base text-slate-900 dark:text-white">單字片語特訓</h1>
+    </div>
+    <div id="mobile-header-action"></div>
+  </header>
+
+  <!-- Main Content -->
+  <main id="app-main" class="flex-1 w-full max-w-4xl mx-auto px-4 py-5 pb-28 md:py-8 md:pb-12"></main>
+
+  <!-- Mobile Bottom Navigation Bar -->
+  <nav id="mobile-bottom-nav" class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-2 pt-2 pb-safe">
+    <div class="grid grid-cols-4 gap-1 max-w-md mx-auto">
+      <button data-nav="decks" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 rounded-xl transition-colors">
+        <i data-lucide="layers" class="w-5 h-5 mb-0.5"></i>
+        <span class="text-[11px] font-medium">首頁/題庫</span>
+      </button>
+      <button data-nav="import" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 rounded-xl transition-colors">
+        <i data-lucide="plus-circle" class="w-5 h-5 mb-0.5"></i>
+        <span class="text-[11px] font-medium">快速建題</span>
+      </button>
+      <button data-nav="quiz" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 rounded-xl transition-colors">
+        <i data-lucide="zap" class="w-5 h-5 mb-0.5"></i>
+        <span class="text-[11px] font-medium">進行測驗</span>
+      </button>
+      <button data-nav="notebook" class="nav-btn-mobile relative flex flex-col items-center justify-center py-1.5 rounded-xl transition-colors">
+        <div class="relative">
+          <i data-lucide="book-marked" class="w-5 h-5 mb-0.5"></i>
+          <span id="mobile-nb-badge" class="hidden absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-amber-500 text-white text-[10px] font-bold flex items-center justify-center">0</span>
+        </div>
+        <span class="text-[11px] font-medium">記事本</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-4 md:top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 -translate-y-3 transition-all duration-300">
+    <div id="toast-inner" class="px-4 py-2.5 rounded-full shadow-lg bg-slate-900 text-white text-sm font-medium flex items-center gap-2 whitespace-nowrap">
+      <span id="toast-text">已更新</span>
+    </div>
+  </div>
+
+  <!-- Confirm Modal -->
+  <div id="modal-overlay" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-200 dark:border-slate-800 animate-fade-in">
+      <h3 id="modal-title" class="text-lg font-bold text-slate-900 dark:text-white mb-2">確認操作</h3>
+      <p id="modal-message" class="text-sm text-slate-600 dark:text-slate-400 mb-6"></p>
+      <div class="flex justify-end gap-2">
+        <button id="modal-cancel" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 transition">取消</button>
+        <button id="modal-confirm" class="px-4 py-2 rounded-xl text-sm font-medium bg-red-500 hover:bg-red-600 text-white transition">確認</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rename Deck Modal -->
+  <div id="rename-overlay" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-200 dark:border-slate-800 animate-fade-in space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-slate-900 dark:text-white">編輯題庫標題</h3>
+        <button id="rename-close" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div>
+        <label for="rename-input" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">新的題庫名稱</label>
+        <input id="rename-input" type="text" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="輸入新標題..." />
+      </div>
+      <div class="flex justify-end gap-2 pt-1">
+        <button id="rename-cancel" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-200 transition">取消</button>
+        <button id="rename-save" class="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition">儲存</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. Preloaded Deck 1: 112年學測英文科選項單字 — 第一至三大題 (87題)
+    // =========================================================================
+    const DECK1_GSAT112_ITEMS = [
+      { id: 'gsat112_1', en: 'sticky', zh: '黏的；黏性的', type: 'word' },
+      { id: 'gsat112_2', en: 'greasy', zh: '油膩的', type: 'word' },
+      { id: 'gsat112_3', en: 'clumsy', zh: '笨拙的', type: 'word' },
+      { id: 'gsat112_4', en: 'mighty', zh: '強大的；威猛的', type: 'word' },
+      { id: 'gsat112_5', en: 'clap', zh: '拍手；鼓掌', type: 'word' },
+      { id: 'gsat112_6', en: 'toss', zh: '拋；擲', type: 'word' },
+      { id: 'gsat112_7', en: 'pose', zh: '姿勢；擺姿勢', type: 'word' },
+      { id: 'gsat112_8', en: 'snap', zh: '折斷；拍照；快照', type: 'word' },
+      { id: 'gsat112_9', en: 'sibling', zh: '兄弟姊妹', type: 'word' },
+      { id: 'gsat112_10', en: 'commuter', zh: '通勤者', type: 'word' },
+      { id: 'gsat112_11', en: 'ancestor', zh: '祖先', type: 'word' },
+      { id: 'gsat112_12', en: 'instructor', zh: '指導員；教練', type: 'word' },
+      { id: 'gsat112_13', en: 'blank', zh: '空白的', type: 'word' },
+      { id: 'gsat112_14', en: 'bare', zh: '光禿禿的；空無一物的', type: 'word' },
+      { id: 'gsat112_15', en: 'hollow', zh: '空心的', type: 'word' },
+      { id: 'gsat112_16', en: 'queer', zh: '奇怪的；反常的', type: 'word' },
+      { id: 'gsat112_17', en: 'liability', zh: '責任；負債；累贅', type: 'word' },
+      { id: 'gsat112_18', en: 'generosity', zh: '慷慨；大方', type: 'word' },
+      { id: 'gsat112_19', en: 'integrity', zh: '正直；廉潔', type: 'word' },
+      { id: 'gsat112_20', en: 'sincerity', zh: '真誠；誠意', type: 'word' },
+      { id: 'gsat112_21', en: 'resolve', zh: '決心', type: 'word' },
+      { id: 'gsat112_22', en: 'fraction', zh: '小部分；分數', type: 'word' },
+      { id: 'gsat112_23', en: 'privilege', zh: '特權；榮幸', type: 'word' },
+      { id: 'gsat112_24', en: 'recall', zh: '記憶力；回想', type: 'word' },
+      { id: 'gsat112_25', en: 'provoke', zh: '激怒；挑釁', type: 'word' },
+      { id: 'gsat112_26', en: 'counter', zh: '反駁；對抗', type: 'word' },
+      { id: 'gsat112_27', en: 'expose', zh: '揭露；暴露', type: 'word' },
+      { id: 'gsat112_28', en: 'convert', zh: '轉變；轉換', type: 'word' },
+      { id: 'gsat112_29', en: 'cripple', zh: '嚴重削弱；使殘廢', type: 'word' },
+      { id: 'gsat112_30', en: 'accelerate', zh: '加速', type: 'word' },
+      { id: 'gsat112_31', en: 'render', zh: '致使；提供', type: 'word' },
+      { id: 'gsat112_32', en: 'venture', zh: '冒險；大膽嘗試', type: 'word' },
+      { id: 'gsat112_33', en: 'choke', zh: '堵塞；窒息', type: 'word' },
+      { id: 'gsat112_34', en: 'disturb', zh: '打擾；干擾', type: 'word' },
+      { id: 'gsat112_35', en: 'enclose', zh: '圍住；封入', type: 'word' },
+      { id: 'gsat112_36', en: 'inject', zh: '注射；注入', type: 'word' },
+      { id: 'gsat112_37', en: 'undoubtedly', zh: '毫無疑問地', type: 'word' },
+      { id: 'gsat112_38', en: 'roughly', zh: '大約；粗略地', type: 'word' },
+      { id: 'gsat112_39', en: 'understandably', zh: '可以理解地', type: 'word' },
+      { id: 'gsat112_40', en: 'supposedly', zh: '據說；所謂的', type: 'word' },
+      { id: 'gsat112_41', en: 'in no time', zh: '立刻；馬上', type: 'phrase' },
+      { id: 'gsat112_42', en: 'by all means', zh: '當然；務必', type: 'phrase' },
+      { id: 'gsat112_43', en: 'but not quite', zh: '但不完全是；差一點', type: 'phrase' },
+      { id: 'gsat112_44', en: 'and pretty much', zh: '而且幾乎', type: 'phrase' },
+      { id: 'gsat112_45', en: 'universal', zh: '普遍的；全體的', type: 'word' },
+      { id: 'gsat112_46', en: 'productive', zh: '有生產力的；多產的', type: 'word' },
+      { id: 'gsat112_47', en: 'conventional', zh: '傳統的；慣例的', type: 'word' },
+      { id: 'gsat112_48', en: 'multiple', zh: '多種的；多樣的', type: 'word' },
+      { id: 'gsat112_49', en: 'get over', zh: '克服；從……恢復', type: 'phrase' },
+      { id: 'gsat112_50', en: 'compete for', zh: '競爭；爭奪', type: 'phrase' },
+      { id: 'gsat112_51', en: 'give way to', zh: '讓位於；屈服於', type: 'phrase' },
+      { id: 'gsat112_52', en: 'make up for', zh: '彌補；補償', type: 'phrase' },
+      { id: 'gsat112_53', en: 'reliance on', zh: '依賴', type: 'phrase' },
+      { id: 'gsat112_54', en: 'exposure to', zh: '暴露於；接觸', type: 'phrase' },
+      { id: 'gsat112_55', en: 'sensitivity to', zh: '對……的敏感度', type: 'phrase' },
+      { id: 'gsat112_56', en: 'reflection on', zh: '對……的反思', type: 'phrase' },
+      { id: 'gsat112_57', en: 'for', zh: '因為；對於；持續（一段時間）', type: 'word' },
+      { id: 'gsat112_58', en: 'besides', zh: '除……之外（還有）', type: 'word' },
+      { id: 'gsat112_59', en: 'despite', zh: '儘管；雖然', type: 'word' },
+      { id: 'gsat112_60', en: 'concerning', zh: '關於', type: 'word' },
+      { id: 'gsat112_61', en: 'back to', zh: '回到', type: 'phrase' },
+      { id: 'gsat112_62', en: 'free of', zh: '擺脫；免於', type: 'phrase' },
+      { id: 'gsat112_63', en: 'long before', zh: '在……很久以前', type: 'phrase' },
+      { id: 'gsat112_64', en: 'straight on', zh: '筆直地；直接地', type: 'phrase' },
+      { id: 'gsat112_65', en: 'physical', zh: '身體的；物理的', type: 'word' },
+      { id: 'gsat112_66', en: 'perceptual', zh: '知覺的；感知的', type: 'word' },
+      { id: 'gsat112_67', en: 'mental', zh: '心理的；精神的', type: 'word' },
+      { id: 'gsat112_68', en: 'external', zh: '外部的', type: 'word' },
+      { id: 'gsat112_69', en: 'redistribute', zh: '重新分配', type: 'word' },
+      { id: 'gsat112_70', en: 'contagious', zh: '會傳染的', type: 'word' },
+      { id: 'gsat112_71', en: 'unusual', zh: '不尋常的', type: 'word' },
+      { id: 'gsat112_72', en: 'severe', zh: '嚴重的', type: 'word' },
+      { id: 'gsat112_73', en: 'aggressive', zh: '侵略性的；積極的', type: 'word' },
+      { id: 'gsat112_74', en: 'varied with', zh: '隨……而變化', type: 'phrase' },
+      { id: 'gsat112_75', en: 'brought about', zh: '引起；導致', type: 'phrase' },
+      { id: 'gsat112_76', en: 'transferred from', zh: '從……轉移', type: 'phrase' },
+      { id: 'gsat112_77', en: 'accompanied by', zh: '伴隨著', type: 'phrase' },
+      { id: 'gsat112_78', en: 'absorption', zh: '吸收', type: 'word' },
+      { id: 'gsat112_79', en: 'active', zh: '活躍的；積極的', type: 'word' },
+      { id: 'gsat112_80', en: 'alert', zh: '提醒；使警覺；警覺的', type: 'word' },
+      { id: 'gsat112_81', en: 'combat', zh: '對抗；戰鬥', type: 'word' },
+      { id: 'gsat112_82', en: 'option', zh: '選項；選擇', type: 'word' },
+      { id: 'gsat112_83', en: 'effective', zh: '有效的', type: 'word' },
+      { id: 'gsat112_84', en: 'even', zh: '使平衡；使平坦；甚至', type: 'word' },
+      { id: 'gsat112_85', en: 'status', zh: '狀態；地位', type: 'word' },
+      { id: 'gsat112_86', en: 'pass through', zh: '通過；穿過', type: 'phrase' },
+      { id: 'gsat112_87', en: 'reach for', zh: '伸手去拿；尋求', type: 'phrase' }
+    ];
+
+    // =========================================================================
+    // 2. Preloaded Deck 2: 學測模擬考與113學測選項單字 — 詞彙與片語 (257題)
+    // =========================================================================
+    const DECK2_EXAM_ITEMS = [
+      // 第一份考卷：一、詞彙題 1-10
+      { id: 'ex1', en: 'lighten', zh: '照亮；減輕', type: 'word' },
+      { id: 'ex2', en: 'tolerate', zh: '忍受，容忍', type: 'word' },
+      { id: 'ex3', en: 'recover', zh: '康復，恢復', type: 'word' },
+      { id: 'ex4', en: 'retain', zh: '保留，保持', type: 'word' },
+      { id: 'ex5', en: 'trip', zh: '絆倒 (tripped)', type: 'word' },
+      { id: 'ex6', en: 'embark', zh: '開始從事', type: 'word' },
+      { id: 'ex7', en: 'insist', zh: '堅持', type: 'word' },
+      { id: 'ex8', en: 'frame', zh: '構想；制定；誣陷', type: 'word' },
+      { id: 'ex9', en: 'suitable', zh: '合適的', type: 'word' },
+      { id: 'ex10', en: 'reliable', zh: '可靠的', type: 'word' },
+      { id: 'ex11', en: 'definite', zh: '明確的，確定的', type: 'word' },
+      { id: 'ex12', en: 'superior', zh: '優於……的', type: 'word' },
+      { id: 'ex13', en: 'obviously', zh: '明顯地，顯然', type: 'word' },
+      { id: 'ex14', en: 'originally', zh: '原本，起初', type: 'word' },
+      { id: 'ex15', en: 'punctually', zh: '準時地', type: 'word' },
+      { id: 'ex16', en: 'individually', zh: '個人地，個別地', type: 'word' },
+      { id: 'ex17', en: 'disguise', zh: '偽裝，假裝', type: 'word' },
+      { id: 'ex18', en: 'inflation', zh: '通貨膨脹', type: 'word' },
+      { id: 'ex19', en: 'parallel', zh: '對等者；相似處；平行', type: 'word' },
+      { id: 'ex20', en: 'hazard', zh: '危險，隱患', type: 'word' },
+      { id: 'ex21', en: 'hesitant', zh: '猶豫的', type: 'word' },
+      { id: 'ex22', en: 'peculiar', zh: '特別的，古怪的', type: 'word' },
+      { id: 'ex23', en: 'vulnerable', zh: '易遭受……的，脆弱的', type: 'word' },
+      { id: 'ex24', en: 'minimum', zh: '最低限度，最小的', type: 'word' },
+      { id: 'ex25', en: 'facility', zh: '設施 (facilities)', type: 'word' },
+      { id: 'ex26', en: 'supplement', zh: '補充品 (supplements)', type: 'word' },
+      { id: 'ex27', en: 'dimension', zh: '面向，維度 (dimensions)', type: 'word' },
+      { id: 'ex28', en: 'concession', zh: '讓步，妥協 (concessions)', type: 'word' },
+      { id: 'ex29', en: 'evaluate', zh: '評估', type: 'word' },
+      { id: 'ex30', en: 'discard', zh: '丟棄，捨棄', type: 'word' },
+      { id: 'ex31', en: 'stretch', zh: '伸展，拉長', type: 'word' },
+      { id: 'ex32', en: 'transfer', zh: '轉移，轉帳', type: 'word' },
+      { id: 'ex33', en: 'intimate', zh: '親密的', type: 'word' },
+      { id: 'ex34', en: 'clumsy', zh: '笨拙的', type: 'word' },
+      { id: 'ex35', en: 'flexible', zh: '有彈性的', type: 'word' },
+      { id: 'ex36', en: 'portable', zh: '便攜的，可攜帶的', type: 'word' },
+      { id: 'ex37', en: 'breakthrough', zh: '突破，重大進展', type: 'word' },
+      { id: 'ex38', en: 'competence', zh: '能力，勝任力', type: 'word' },
+      { id: 'ex39', en: 'productivity', zh: '生產力，產能', type: 'word' },
+      { id: 'ex40', en: 'realization', zh: '實現；領悟', type: 'word' },
+      // 第一份考卷：二、綜合測驗 11-20
+      { id: 'ex41', en: 'save a penny', zh: '省小錢', type: 'phrase' },
+      { id: 'ex42', en: 'break a sweat', zh: '費力，流汗', type: 'phrase' },
+      { id: 'ex43', en: 'make a comeback', zh: '東山再起，捲土重來', type: 'phrase' },
+      { id: 'ex44', en: 'burn the midnight oil', zh: '熬夜工作／讀書', type: 'phrase' },
+      { id: 'ex45', en: 'diagnose', zh: '診斷', type: 'word' },
+      { id: 'ex46', en: 'infect', zh: '感染，傳染', type: 'word' },
+      { id: 'ex47', en: 'transmit', zh: '傳播，傳遞', type: 'word' },
+      { id: 'ex48', en: 'evacuate', zh: '撤離，疏散', type: 'word' },
+      { id: 'ex49', en: 'generate', zh: '生成，產生', type: 'word' },
+      { id: 'ex50', en: 'exploit', zh: '剝削；開發利用', type: 'word' },
+      { id: 'ex51', en: 'intensify', zh: '強化，加劇', type: 'word' },
+      { id: 'ex52', en: 'magnify', zh: '放大，擴大', type: 'word' },
+      { id: 'ex53', en: 'labor shortage', zh: '勞動力短缺', type: 'phrase' },
+      { id: 'ex54', en: 'job cuts', zh: '裁員', type: 'phrase' },
+      { id: 'ex55', en: 'pay raise', zh: '加薪', type: 'phrase' },
+      { id: 'ex56', en: 'power failure', zh: '停電', type: 'phrase' },
+      { id: 'ex57', en: 'high cost', zh: '高成本', type: 'phrase' },
+      { id: 'ex58', en: 'income inequality', zh: '收入不平等', type: 'phrase' },
+      { id: 'ex59', en: 'brain drain', zh: '人才外流', type: 'phrase' },
+      { id: 'ex60', en: 'new opportunities', zh: '新機會', type: 'phrase' },
+      { id: 'ex61', en: 'same taste', zh: '相同的味道', type: 'phrase' },
+      { id: 'ex62', en: 'consistent shape', zh: '一致的形狀', type: 'phrase' },
+      { id: 'ex63', en: 'delicious texture', zh: '美味的口感', type: 'phrase' },
+      { id: 'ex64', en: 'shiny skin', zh: '光亮的外皮', type: 'phrase' },
+      { id: 'ex65', en: 'sample', zh: '取樣，品嘗', type: 'word' },
+      { id: 'ex66', en: 'describe', zh: '描述', type: 'word' },
+      { id: 'ex67', en: 'examine', zh: '檢查，檢視', type: 'word' },
+      { id: 'ex68', en: 'outline', zh: '概述，描繪輪廓', type: 'word' },
+      { id: 'ex69', en: 'tone', zh: '音調，聲音', type: 'word' },
+      { id: 'ex70', en: 'stripe', zh: '條紋', type: 'word' },
+      { id: 'ex71', en: 'flaw', zh: '瑕疵，缺點', type: 'word' },
+      { id: 'ex72', en: 'button', zh: '按鈕；紐扣', type: 'word' },
+      { id: 'ex73', en: 'confession', zh: '坦白，承認', type: 'word' },
+      { id: 'ex74', en: 'distinction', zh: '區別，卓越', type: 'word' },
+      { id: 'ex75', en: 'appearance', zh: '外表，外觀', type: 'word' },
+      { id: 'ex76', en: 'experiment', zh: '實驗', type: 'word' },
+      // 第一份考卷：三、文意選填 21-30
+      { id: 'ex77', en: 'sound', zh: '聲音；發出聲音', type: 'word' },
+      { id: 'ex78', en: 'travel', zh: '旅行；移動', type: 'word' },
+      { id: 'ex79', en: 'swallow', zh: '吞嚥', type: 'word' },
+      { id: 'ex80', en: 'consume', zh: '消耗；吃，喝', type: 'word' },
+      { id: 'ex81', en: 'inhabit', zh: '棲息，居住於', type: 'word' },
+      { id: 'ex82', en: 'referred to', zh: '被稱為……；指稱', type: 'phrase' },
+      { id: 'ex83', en: 'feed (feeding)', zh: '餵食；以……為食', type: 'word' },
+      { id: 'ex84', en: 'endangered', zh: '瀕危的', type: 'word' },
+      { id: 'ex85', en: 'hunted', zh: '被獵殺的', type: 'word' },
+      { id: 'ex86', en: 'aim to', zh: '目標是，旨在', type: 'phrase' },
+      // 第二份考卷：一、詞彙題 1-10
+      { id: 'ex87', en: 'freeze', zh: '結冰，凍結', type: 'word' },
+      { id: 'ex88', en: 'sweat', zh: '流汗', type: 'word' },
+      { id: 'ex89', en: 'react', zh: '反應', type: 'word' },
+      { id: 'ex90', en: 'heal', zh: '痊癒，癒合', type: 'word' },
+      { id: 'ex91', en: 'cheerfully', zh: '高興地，愉快地', type: 'word' },
+      { id: 'ex92', en: 'meaningfully', zh: '有意義地', type: 'word' },
+      { id: 'ex93', en: 'vividly', zh: '生動地', type: 'word' },
+      { id: 'ex94', en: 'badly', zh: '嚴重地；不好地', type: 'word' },
+      { id: 'ex95', en: 'tide', zh: '潮汐，趨勢', type: 'word' },
+      { id: 'ex96', en: 'mess', zh: '混亂，髒亂', type: 'word' },
+      { id: 'ex97', en: 'zone', zh: '區域，地帶', type: 'word' },
+      { id: 'ex98', en: 'web', zh: '網，網路', type: 'word' },
+      { id: 'ex99', en: 'conservative', zh: '保守的', type: 'word' },
+      { id: 'ex100', en: 'informative', zh: '提供豐富資訊的', type: 'word' },
+      { id: 'ex101', en: 'aggressive', zh: '具侵略性的；積極的', type: 'word' },
+      { id: 'ex102', en: 'primitive', zh: '原始的', type: 'word' },
+      { id: 'ex103', en: 'guarantee', zh: '保證', type: 'word' },
+      { id: 'ex104', en: 'dismiss', zh: '解散；不予理會；解僱', type: 'word' },
+      { id: 'ex105', en: 'license', zh: '許可，授權', type: 'word' },
+      { id: 'ex106', en: 'spare', zh: '抽出（時間）；備用的', type: 'word' },
+      { id: 'ex107', en: 'charger', zh: '充電器', type: 'word' },
+      { id: 'ex108', en: 'nursery', zh: '托兒所，苗圃', type: 'word' },
+      { id: 'ex109', en: 'voyage', zh: '航行，旅程', type: 'word' },
+      { id: 'ex110', en: 'retreat', zh: '靜修處；撤退', type: 'word' },
+      { id: 'ex111', en: 'partial', zh: '部分的；偏袒的', type: 'word' },
+      { id: 'ex112', en: 'gifted', zh: '有天賦的', type: 'word' },
+      { id: 'ex113', en: 'critical', zh: '關鍵的；批判的', type: 'word' },
+      { id: 'ex114', en: 'disappointed', zh: '失望的', type: 'word' },
+      { id: 'ex115', en: 'torture', zh: '折磨，虐待', type: 'word' },
+      { id: 'ex116', en: 'occupy', zh: '佔據，佔領', type: 'word' },
+      { id: 'ex117', en: 'wreck', zh: '毀壞，破壞', type: 'word' },
+      { id: 'ex118', en: 'encounter', zh: '遭遇，遇到', type: 'word' },
+      { id: 'ex119', en: 'harmony', zh: '和諧，融洽', type: 'word' },
+      { id: 'ex120', en: 'bounce', zh: '彈力，彈跳', type: 'word' },
+      { id: 'ex121', en: 'scratch', zh: '抓痕，刮傷', type: 'word' },
+      { id: 'ex122', en: 'foam', zh: '泡沫，泡棉', type: 'word' },
+      { id: 'ex123', en: 'foul', zh: '難聞的，惡臭的；犯規的', type: 'word' },
+      { id: 'ex124', en: 'trivial', zh: '瑣碎的，不重要的', type: 'word' },
+      { id: 'ex125', en: 'vague', zh: '模糊的，含糊的', type: 'word' },
+      { id: 'ex126', en: 'hostile', zh: '敵對的，不友善的', type: 'word' },
+      // 第二份考卷：二、綜合測驗 11-20
+      { id: 'ex127', en: 'retail chains', zh: '零售連鎖店', type: 'phrase' },
+      { id: 'ex128', en: 'shopping bags', zh: '購物袋', type: 'phrase' },
+      { id: 'ex129', en: 'display shelves', zh: '展示架', type: 'phrase' },
+      { id: 'ex130', en: 'product labels', zh: '產品標籤', type: 'phrase' },
+      { id: 'ex131', en: 'likewise', zh: '同樣地，照樣地', type: 'word' },
+      { id: 'ex132', en: 'meanwhile', zh: '同時，在此期間', type: 'word' },
+      { id: 'ex133', en: 'technically', zh: '嚴格來說；技術上', type: 'word' },
+      { id: 'ex134', en: 'consequently', zh: '因此，結果', type: 'word' },
+      { id: 'ex135', en: 'access to', zh: '接觸……的機會／管道', type: 'phrase' },
+      { id: 'ex136', en: 'exposure to', zh: '暴露於……，接觸', type: 'phrase' },
+      { id: 'ex137', en: 'demand for', zh: '對……的需求', type: 'phrase' },
+      { id: 'ex138', en: 'preference for', zh: '對……的偏好', type: 'phrase' },
+      { id: 'ex139', en: 'interrupt', zh: '打斷，中斷', type: 'word' },
+      { id: 'ex140', en: 'regulate', zh: '調節，管制', type: 'word' },
+      { id: 'ex141', en: 'encourage', zh: '鼓勵，促進', type: 'word' },
+      { id: 'ex142', en: 'postpone', zh: '延後，推遲', type: 'word' },
+      { id: 'ex143', en: 'pass through', zh: '穿過，通過', type: 'phrase' },
+      { id: 'ex144', en: 'head for', zh: '前往，朝……前進', type: 'phrase' },
+      { id: 'ex145', en: 'stick to', zh: '堅持；黏著於', type: 'phrase' },
+      { id: 'ex146', en: 'run into', zh: '遇到，偶遇', type: 'phrase' },
+      { id: 'ex147', en: 'be expected to come across', zh: '預計會遇到', type: 'phrase' },
+      { id: 'ex148', en: 'might not have heard of', zh: '可能沒聽過', type: 'phrase' },
+      { id: 'ex149', en: 'have long been familiar with', zh: '早已熟悉', type: 'phrase' },
+      { id: 'ex150', en: 'would never be crazy about', zh: '絕不會對……狂熱', type: 'phrase' },
+      { id: 'ex151', en: 'go after', zh: '追求，追趕', type: 'phrase' },
+      { id: 'ex152', en: 'look after', zh: '照顧，照料', type: 'phrase' },
+      { id: 'ex153', en: 'make up with', zh: '與……和好', type: 'phrase' },
+      { id: 'ex154', en: 'fit in with', zh: '融入，與……合得來', type: 'phrase' },
+      { id: 'ex155', en: 'land', zh: '降落；獲得', type: 'word' },
+      { id: 'ex156', en: 'belong', zh: '屬於；融入', type: 'word' },
+      { id: 'ex157', en: 'hang', zh: '懸掛；閒晃', type: 'word' },
+      { id: 'ex158', en: 'couch', zh: '沙發', type: 'word' },
+      { id: 'ex159', en: 'interactions', zh: '互動，交流', type: 'word' },
+      { id: 'ex160', en: 'expectations', zh: '期望，期待', type: 'word' },
+      { id: 'ex161', en: 'occupations', zh: '職業', type: 'word' },
+      { id: 'ex162', en: 'associations', zh: '聯想；協會', type: 'word' },
+      { id: 'ex163', en: 'guilty', zh: '有罪的；內疚的', type: 'word' },
+      { id: 'ex164', en: 'fragile', zh: '脆弱的，易碎的', type: 'word' },
+      { id: 'ex165', en: 'doubtful', zh: '懷疑的，不確定的', type: 'word' },
+      { id: 'ex166', en: 'tolerant', zh: '容忍的，寬容的', type: 'word' },
+      // 第二份考卷：三、文意選填 21-30
+      { id: 'ex167', en: 'average', zh: '平均，平均數', type: 'word' },
+      { id: 'ex168', en: 'naps', zh: '小睡，午睡', type: 'word' },
+      { id: 'ex169', en: 'excessive', zh: '過度的，過多的', type: 'word' },
+      { id: 'ex170', en: 'analyzed', zh: '分析', type: 'word' },
+      { id: 'ex171', en: 'associated', zh: '相關的，有關聯的', type: 'word' },
+      { id: 'ex172', en: 'insights', zh: '洞察，見解', type: 'word' },
+      { id: 'ex173', en: 'sensitive', zh: '敏感的', type: 'word' },
+      { id: 'ex174', en: 'contrast', zh: '對比，對照', type: 'word' },
+      { id: 'ex175', en: 'responsible', zh: '負責的；造成……的原因', type: 'word' },
+      // 113學測英文科：一、詞彙題 1-10
+      { id: 'gsat113_1', en: 'spicy', zh: '辛辣的', type: 'word' },
+      { id: 'gsat113_2', en: 'slender', zh: '苗條的；纖細的', type: 'word' },
+      { id: 'gsat113_3', en: 'slight', zh: '輕微的；少量的', type: 'word' },
+      { id: 'gsat113_4', en: 'slippery', zh: '滑的；滑溜的', type: 'word' },
+      { id: 'gsat113_5', en: 'emerging', zh: '浮現的；新興的', type: 'word' },
+      { id: 'gsat113_6', en: 'flashing', zh: '閃爍的', type: 'word' },
+      { id: 'gsat113_7', en: 'rushing', zh: '匆忙的；急奔的', type: 'word' },
+      { id: 'gsat113_8', en: 'floating', zh: '漂浮的', type: 'word' },
+      { id: 'gsat113_9', en: 'apt', zh: '恰當的；易於……的', type: 'word' },
+      { id: 'gsat113_10', en: 'due', zh: '預定到達的；到期的', type: 'word' },
+      { id: 'gsat113_11', en: 'bound', zh: '必然的；前往……的', type: 'word' },
+      { id: 'gsat113_12', en: 'docked', zh: '停靠碼頭的', type: 'word' },
+      { id: 'gsat113_13', en: 'density', zh: '密度', type: 'word' },
+      { id: 'gsat113_14', en: 'humidity', zh: '濕度', type: 'word' },
+      { id: 'gsat113_15', en: 'circulation', zh: '循環；流通', type: 'word' },
+      { id: 'gsat113_16', en: 'atmosphere', zh: '大氣；氣氛', type: 'word' },
+      { id: 'gsat113_17', en: 'stay', zh: '保持；停留', type: 'word' },
+      { id: 'gsat113_18', en: 'take', zh: '拿取；花費', type: 'word' },
+      { id: 'gsat113_19', en: 'serve', zh: '服務；充當', type: 'word' },
+      { id: 'gsat113_20', en: 'stand', zh: '經受得住；站立', type: 'word' },
+      { id: 'gsat113_21', en: 'forceful', zh: '強有力的', type: 'word' },
+      { id: 'gsat113_22', en: 'realistic', zh: '現實的；逼真的', type: 'word' },
+      { id: 'gsat113_23', en: 'compulsory', zh: '強制的；義務的', type: 'word' },
+      { id: 'gsat113_24', en: 'distinctive', zh: '獨特的；與眾不同的', type: 'word' },
+      { id: 'gsat113_25', en: 'advantage', zh: '優勢；好處', type: 'word' },
+      { id: 'gsat113_26', en: 'revenge', zh: '報復；復仇', type: 'word' },
+      { id: 'gsat113_27', en: 'remedy', zh: '補救方法；治療', type: 'word' },
+      { id: 'gsat113_28', en: 'credit', zh: '功勞；信用', type: 'word' },
+      { id: 'gsat113_29', en: 'proposes', zh: '提議；建議', type: 'word' },
+      { id: 'gsat113_30', en: 'contains', zh: '包含；容納', type: 'word' },
+      { id: 'gsat113_31', en: 'promises', zh: '承諾；預示', type: 'word' },
+      { id: 'gsat113_32', en: 'confirms', zh: '確認；證實', type: 'word' },
+      { id: 'gsat113_33', en: 'appeal', zh: '呼籲；吸引力', type: 'word' },
+      { id: 'gsat113_34', en: 'approach', zh: '方法；途徑', type: 'word' },
+      { id: 'gsat113_35', en: 'operation', zh: '操作；手術；營運', type: 'word' },
+      { id: 'gsat113_36', en: 'observation', zh: '觀察', type: 'word' },
+      { id: 'gsat113_37', en: 'eligibly', zh: '合格地', type: 'word' },
+      { id: 'gsat113_38', en: 'randomly', zh: '隨機地', type: 'word' },
+      { id: 'gsat113_39', en: 'apparently', zh: '明顯地；看來', type: 'word' },
+      { id: 'gsat113_40', en: 'consequently', zh: '因此；結果', type: 'word' },
+      // 113學測英文科：二、綜合測驗 11-20
+      { id: 'gsat113_41', en: 'call for', zh: '需要；呼籲', type: 'phrase' },
+      { id: 'gsat113_42', en: 'pose as', zh: '假裝成；冒充', type: 'phrase' },
+      { id: 'gsat113_43', en: 'attend to', zh: '照料；處理', type: 'phrase' },
+      { id: 'gsat113_44', en: 'engage in', zh: '從事；參與', type: 'phrase' },
+      { id: 'gsat113_45', en: 'keen competitions', zh: '激烈的競爭', type: 'phrase' },
+      { id: 'gsat113_46', en: 'financial hardship', zh: '經濟困難', type: 'phrase' },
+      { id: 'gsat113_47', en: 'racial conflicts', zh: '種族衝突', type: 'phrase' },
+      { id: 'gsat113_48', en: 'personal bias', zh: '個人偏見', type: 'phrase' },
+      { id: 'gsat113_49', en: 'difficult', zh: '難搞的；困難的', type: 'word' },
+      { id: 'gsat113_50', en: 'potential', zh: '潛在的', type: 'word' },
+      { id: 'gsat113_51', en: 'constant', zh: '持續的；不變的', type: 'word' },
+      { id: 'gsat113_52', en: 'anonymous', zh: '匿名的', type: 'word' },
+      { id: 'gsat113_53', en: 'distribution', zh: '分配；分發', type: 'word' },
+      { id: 'gsat113_54', en: 'expectation', zh: '期望', type: 'word' },
+      { id: 'gsat113_55', en: 'improvement', zh: '改進；進步', type: 'word' },
+      { id: 'gsat113_56', en: 'management', zh: '管理', type: 'word' },
+      { id: 'gsat113_57', en: 'aimed at', zh: '旨在；瞄準', type: 'phrase' },
+      { id: 'gsat113_58', en: 'trained for', zh: '為……受訓', type: 'phrase' },
+      { id: 'gsat113_59', en: 'equipped with', zh: '配備有……', type: 'phrase' },
+      { id: 'gsat113_60', en: 'exhausted by', zh: '因……而精疲力竭', type: 'phrase' },
+      { id: 'gsat113_61', en: 'familiar presences', zh: '熟悉的身影', type: 'phrase' },
+      { id: 'gsat113_62', en: 'distant memories', zh: '遙遠的記憶', type: 'phrase' },
+      { id: 'gsat113_63', en: 'vague images', zh: '模糊的影像', type: 'phrase' },
+      { id: 'gsat113_64', en: 'public eyesores', zh: '有礙市容的東西', type: 'phrase' },
+      { id: 'gsat113_65', en: 'remained', zh: '保持；留存', type: 'word' },
+      { id: 'gsat113_66', en: 'dismissed', zh: '解散；解僱；駁回', type: 'word' },
+      { id: 'gsat113_67', en: 'revised', zh: '修訂；修改', type: 'word' },
+      { id: 'gsat113_68', en: 'declined', zh: '衰退；減少；婉拒', type: 'word' },
+      { id: 'gsat113_69', en: 'forget', zh: '忘記', type: 'word' },
+      { id: 'gsat113_70', en: 'change', zh: '改變', type: 'word' },
+      { id: 'gsat113_71', en: 'match', zh: '比得上；配對', type: 'word' },
+      { id: 'gsat113_72', en: 'regret', zh: '後悔', type: 'word' },
+      // 113學測英文科：三、文意選填 21-30
+      { id: 'gsat113_73', en: 'passed on', zh: '傳遞下去', type: 'phrase' },
+      { id: 'gsat113_74', en: 'bridge', zh: '橋樑；聯繫', type: 'word' },
+      { id: 'gsat113_75', en: 'sorrow', zh: '悲傷；哀痛', type: 'word' },
+      { id: 'gsat113_76', en: 'hope', zh: '希望', type: 'word' },
+      { id: 'gsat113_77', en: 'departed', zh: '已故的；離去的', type: 'word' },
+      { id: 'gsat113_78', en: 'mechanism', zh: '機制', type: 'word' },
+      { id: 'gsat113_79', en: 'housed', zh: '容納；安置', type: 'word' },
+      { id: 'gsat113_80', en: 'manageable', zh: '易於處理的', type: 'word' },
+      { id: 'gsat113_81', en: 'fateful', zh: '決定命運的；重大的', type: 'word' },
+      { id: 'gsat113_82', en: 'brought forth', zh: '提出；產生', type: 'phrase' }
+    ];
+
+    // =========================================================================
+    // 3. Preloaded Deck 3: Analytical English 核心單字與片語 (69題)
+    // =========================================================================
+    const DECK3_AE_ITEMS = [
+      { id: 'w1', en: 'stack', zh: '堆疊', type: 'word' },
+      { id: 'w2', en: 'layer', zh: '一層', type: 'word' },
+      { id: 'w3', en: 'random', zh: '隨機的，任意的', type: 'word', preMissed: true },
+      { id: 'w4', en: 'variation', zh: '差異', type: 'word', preMissed: true },
+      { id: 'w5', en: 'imperfection', zh: '不完美，瑕疵', type: 'word' },
+      { id: 'w6', en: 'tumble', zh: '倒下', type: 'word', preMissed: true },
+      { id: 'w7', en: 'construct', zh: '建造，建築', type: 'word' },
+      { id: 'w8', en: 'popularity', zh: '流行，受歡迎', type: 'word' },
+      { id: 'w9', en: 'household', zh: '（家庭）一戶', type: 'word' },
+      { id: 'w10', en: 'gathering', zh: '聚會，集會', type: 'word' },
+      { id: 'w11', en: 'entrepreneur', zh: '創業者，企業家', type: 'word' },
+      { id: 'w12', en: 'brochure', zh: '手冊，小冊子', type: 'word' },
+      { id: 'w13', en: 'compromise', zh: '妥協，折衷', type: 'word' },
+      { id: 'w14', en: 'hurdle', zh: '難題，阻礙', type: 'word', preMissed: true },
+      { id: 'w15', en: 'breakthrough', zh: '突破，重大進展', type: 'word' },
+      { id: 'w16', en: 'famously', zh: '著名地，眾所周知地', type: 'word' },
+      { id: 'w17', en: 'assembly', zh: '組裝', type: 'word' },
+      { id: 'w18', en: 'core', zh: '核心的，最重要的', type: 'word' },
+      { id: 'w19', en: 'compact', zh: '緊密的，體積小的', type: 'word' },
+      { id: 'w20', en: 'drastically', zh: '大幅地，劇烈地', type: 'word', preMissed: true },
+      { id: 'w21', en: 'functional', zh: '實用的', type: 'word' },
+      { id: 'w22', en: 'vision', zh: '願景，遠見', type: 'word' },
+      { id: 'w23', en: 'layout', zh: '格局，規畫', type: 'word' },
+      { id: 'w24', en: 'assemble', zh: '組裝', type: 'word' },
+      { id: 'w25', en: 'accidental', zh: '偶然的，意外的', type: 'word' },
+      { id: 'w26', en: 'deliberate', zh: '縝密的，深思熟慮的', type: 'word' },
+      { id: 'w27', en: 'browse', zh: '瀏覽，隨意看', type: 'word' },
+      { id: 'w28', en: 'navigate', zh: '四處行動', type: 'word', preMissed: true },
+      { id: 'w29', en: 'warehouse', zh: '倉庫，貨倉', type: 'word' },
+      { id: 'w30', en: 'exposure', zh: '接觸（常與介詞 to 並用）', type: 'word' },
+      { id: 'w31', en: 'tempt', zh: '引誘，誘惑', type: 'word' },
+      { id: 'w32', en: 'impulse', zh: '衝動，突然的慾望', type: 'word' },
+      { id: 'w33', en: 'purchase', zh: '購買', type: 'word' },
+      { id: 'w34', en: 'feedback', zh: '意見回饋（不可數）', type: 'word' },
+      { id: 'w35', en: 'format', zh: '型態，形式，模式', type: 'word' },
+      { id: 'w36', en: 'splash', zh: '濺起的水花／聲音', type: 'word' },
+      { id: 'w37', en: 'container', zh: '容器', type: 'word', preMissed: true },
+      { id: 'w38', en: 'beneficial', zh: '有益的', type: 'word' },
+      { id: 'w39', en: 'distinctive', zh: '獨特的', type: 'word' },
+      { id: 'w40', en: 'token', zh: '象徵，表示', type: 'word', preMissed: true },
+      { id: 'w41', en: 'manufacturing', zh: '製造（業）', type: 'word' },
+      { id: 'w42', en: 'venture', zh: '（有風險的）商業活動', type: 'word', preMissed: true },
+      { id: 'w43', en: 'outbreak', zh: '（疾病、戰爭等的）爆發', type: 'word' },
+      { id: 'w44', en: 'beverage', zh: '飲料', type: 'word', preMissed: true },
+      { id: 'w45', en: 'sacred', zh: '神聖的', type: 'word' },
+      { id: 'p1', en: 'fall apart', zh: '崩塌，解體', type: 'phrase' },
+      { id: 'p2', en: 'take turns V-ing', zh: '輪流／依次（做）……', type: 'phrase' },
+      { id: 'p3', en: 'come to an end', zh: '結束', type: 'phrase' },
+      { id: 'p4', en: 'derive from...', zh: '源於／來自於……', type: 'phrase' },
+      { id: 'p5', en: "make one's debut", zh: '首次亮相', type: 'phrase' },
+      { id: 'p6', en: "It wasn't until... + that 子句", zh: '直到……才……', type: 'phrase' },
+      { id: 'p7', en: 'be determined to V', zh: '下定決心（要）……', type: 'phrase' },
+      { id: 'p8', en: 'run into sth', zh: '遇到／遭遇某事（如困境等）', type: 'phrase' },
+      { id: 'p9', en: 'put together... / put... together', zh: '組裝……', type: 'phrase' },
+      { id: 'p10', en: 'fit into...', zh: '放進／塞進……', type: 'phrase' },
+      { id: 'p11', en: 'pass... on to sb', zh: '將……傳遞給某人', type: 'phrase' },
+      { id: 'p12', en: 'take... by storm', zh: '在……大獲成功；完全征服……', type: 'phrase' },
+      { id: 'p13', en: 'be frustrated with...', zh: '因……感到挫折／沮喪', type: 'phrase' },
+      { id: 'p14', en: 'be far from N/Adj.', zh: '一點都不……', type: 'phrase' },
+      { id: 'p15', en: 'draw in...', zh: '吸引……', type: 'phrase' },
+      { id: 'p16', en: 'drop by', zh: '順道拜訪', type: 'phrase', preMissed: true },
+      { id: 'p17', en: 'experiment with... / experiment on...', zh: '試驗……／對……做實驗', type: 'phrase' },
+      { id: 'p18', en: 'mistake A for B', zh: '把 A 誤認為 B', type: 'phrase' },
+      { id: 'p19', en: 'against the backdrop (of...)', zh: '在（……）這樣的背景下', type: 'phrase', preMissed: true },
+      { id: 'p20', en: 'stand out', zh: '脫穎而出', type: 'phrase' },
+      { id: 'p21', en: 'turn to sth', zh: '改用／開始使用某事物', type: 'phrase' },
+      { id: 'p22', en: 'guard against...', zh: '預防／防範……', type: 'phrase' },
+      { id: 'p23', en: 'pave the way for...', zh: '為……鋪路', type: 'phrase' },
+      { id: 'p24', en: 'make a comeback', zh: '再度流行', type: 'phrase' }
+    ];
+
+    // =========================================================================
+    // 4. Storage & Initial State (Bumped Key v5 for clean fresh load)
+    // =========================================================================
+    const STORAGE_KEY = 'vocab_trainer_app_v5';
+
+    function buildDefaultData() {
+      const aeDeckName = 'Analytical English 核心單字與片語 (69題)';
+      const notebook = {};
+      DECK3_AE_ITEMS.forEach(item => {
+        if (item.preMissed) {
+          notebook[item.id] = {
+            id: item.id,
+            en: item.en,
+            zh: item.zh,
+            type: item.type,
+            source: aeDeckName,
+            starred: false,
+            wrongCount: 1,
+            memo: '',
+            updatedAt: Date.now()
+          };
+        }
+      });
+
+      return {
+        decks: [
+          {
+            id: 'deck-gsat-112',
+            name: '112年學測英文科選項單字 — 第一至三大題',
+            description: '112學測詞彙題、綜合測驗、文意選填完整選項（87題）',
+            isCustom: false,
+            createdAt: Date.now() + 2000,
+            items: DECK1_GSAT112_ITEMS
+          },
+          {
+            id: 'deck-exam-merged',
+            name: '學測模擬考與113學測選項單字 — 詞彙與片語',
+            description: '2 份模擬試卷（175題）＋ 113學測第一至三大題選項（82題）',
+            isCustom: false,
+            createdAt: Date.now() + 1000,
+            items: DECK2_EXAM_ITEMS
+          },
+          {
+            id: 'deck-analytical-69',
+            name: aeDeckName,
+            description: '四單元 45 個核心單字與 24 個實用片語',
+            isCustom: false,
+            createdAt: Date.now(),
+            items: DECK3_AE_ITEMS.map(({ preMissed, ...rest }) => rest)
+          }
+        ],
+        notebook
+      };
+    }
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return buildDefaultData();
+        const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.decks) || typeof parsed.notebook !== 'object') {
+          return buildDefaultData();
+        }
+        return parsed;
+      } catch (err) {
+        return buildDefaultData();
+      }
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      } catch (err) {
+        // Safely ignore storage errors inside restricted sandboxes
+      }
+    }
+
+    let appData = loadData();
+    let currentTab = 'decks';
+    let nbFilter = 'all';
+    let nbSearch = '';
+
+    let importState = {
+      deckName: '',
+      pasteText: ''
+    };
+
+    let quiz = {
+      active: false,
+      title: '',
+      sourceName: '',
+      items: [],
+      currentIndex: 0,
+      options: [],
+      answered: false,
+      selectedIndex: -1,
+      score: 0,
+      streak: 0,
+      maxStreak: 0,
+      missedThisRun: []
+    };
+
+    // =========================================================================
+    // 5. Utility Helpers
+    // =========================================================================
+    function escapeHtml(str) {
+      if (typeof str !== 'string') return '';
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function shuffleArray(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    let toastTimer = null;
+    function showToast(message, tone = 'default') {
+      const toast = document.getElementById('toast');
+      const inner = document.getElementById('toast-inner');
+      const text = document.getElementById('toast-text');
+      if (!toast || !inner || !text) return;
+
+      text.textContent = message;
+      let bg = 'bg-slate-900 text-white';
+      if (tone === 'success') bg = 'bg-emerald-600 text-white';
+      if (tone === 'danger') bg = 'bg-red-600 text-white';
+      if (tone === 'amber') bg = 'bg-amber-500 text-white';
+      inner.className = `px-4 py-2.5 rounded-full shadow-lg text-sm font-medium flex items-center gap-2 whitespace-nowrap ${bg}`;
+
+      toast.classList.remove('opacity-0', '-translate-y-3');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', '-translate-y-3');
+      }, 2200);
+    }
+
+    function openConfirmModal(title, message, onConfirm) {
+      const overlay = document.getElementById('modal-overlay');
+      const titleEl = document.getElementById('modal-title');
+      const msgEl = document.getElementById('modal-message');
+      const cancelBtn = document.getElementById('modal-cancel');
+      const confirmBtn = document.getElementById('modal-confirm');
+
+      titleEl.textContent = title;
+      msgEl.textContent = message;
+      overlay.classList.remove('hidden');
+
+      const close = () => {
+        overlay.classList.add('hidden');
+        cancelBtn.onclick = null;
+        confirmBtn.onclick = null;
+      };
+      cancelBtn.onclick = close;
+      confirmBtn.onclick = () => {
+        close();
+        if (typeof onConfirm === 'function') onConfirm();
+      };
+    }
+
+    function openRenameModal(deckId) {
+      const deck = appData.decks.find(d => d.id === deckId);
+      if (!deck) return;
+      const overlay = document.getElementById('rename-overlay');
+      const input = document.getElementById('rename-input');
+      input.value = deck.name;
+      overlay.classList.remove('hidden');
+      setTimeout(() => input.focus(), 50);
+
+      const close = () => {
+        overlay.classList.add('hidden');
+        document.getElementById('rename-cancel').onclick = null;
+        document.getElementById('rename-close').onclick = null;
+        document.getElementById('rename-save').onclick = null;
+      };
+      document.getElementById('rename-cancel').onclick = close;
+      document.getElementById('rename-close').onclick = close;
+      document.getElementById('rename-save').onclick = () => {
+        const nextName = input.value.trim();
+        if (!nextName) {
+          showToast('標題不能為空', 'danger');
+          return;
+        }
+        const oldName = deck.name;
+        deck.name = nextName;
+        Object.values(appData.notebook).forEach(entry => {
+          if (entry.source === oldName) entry.source = nextName;
+        });
+        saveData();
+        close();
+        showToast('已更新題庫標題', 'success');
+        render();
+      };
+    }
+
+    function getAllKnownItems() {
+      const map = new Map();
+      appData.decks.forEach(d => d.items.forEach(item => {
+        if (!map.has(item.id)) map.set(item.id, item);
+      }));
+      Object.values(appData.notebook).forEach(item => {
+        if (!map.has(item.id)) map.set(item.id, item);
+      });
+      return Array.from(map.values());
+    }
+
+    function getStats() {
+      const entries = Object.values(appData.notebook);
+      const starred = entries.filter(e => e.starred).length;
+      const wrong = entries.filter(e => (e.wrongCount || 0) > 0).length;
+      const total = appData.decks.reduce((sum, d) => sum + d.items.length, 0);
+      return { total, nbCount: entries.length, starred, wrong };
+    }
+
+    function updateBadges() {
+      const s = getStats();
+      const dBadge = document.getElementById('desktop-nb-badge');
+      const mBadge = document.getElementById('mobile-nb-badge');
+      if (dBadge) dBadge.textContent = s.nbCount;
+      if (mBadge) {
+        mBadge.textContent = s.nbCount;
+        mBadge.classList.toggle('hidden', s.nbCount === 0);
+      }
+    }
+
+    function toggleStarItem(item, sourceName = '') {
+      const existing = appData.notebook[item.id];
+      if (existing) {
+        existing.starred = !existing.starred;
+        existing.updatedAt = Date.now();
+        const nowStarred = existing.starred;
+        if (!nowStarred && !(existing.wrongCount > 0) && !existing.memo) {
+          delete appData.notebook[item.id];
+        }
+        saveData();
+        return nowStarred;
+      } else {
+        appData.notebook[item.id] = {
+          id: item.id,
+          en: item.en,
+          zh: item.zh,
+          type: item.type || 'word',
+          source: sourceName || item.source || '自訂題庫',
+          starred: true,
+          wrongCount: 0,
+          memo: '',
+          updatedAt: Date.now()
+        };
+        saveData();
+        return true;
+      }
+    }
+
+    function recordWrongItem(item, sourceName = '') {
+      const existing = appData.notebook[item.id];
+      if (existing) {
+        existing.wrongCount = (existing.wrongCount || 0) + 1;
+        existing.updatedAt = Date.now();
+      } else {
+        appData.notebook[item.id] = {
+          id: item.id,
+          en: item.en,
+          zh: item.zh,
+          type: item.type || 'word',
+          source: sourceName || item.source || '自訂題庫',
+          starred: false,
+          wrongCount: 1,
+          memo: '',
+          updatedAt: Date.now()
+        };
+      }
+      saveData();
+    }
+
+    // =========================================================================
+    // 6. Navigation & View Dispatcher
+    // =========================================================================
+    function setTab(tab) {
+      if (tab === 'quiz' && !quiz.active) {
+        if (appData.decks.length > 0 && appData.decks[0].items.length > 0) {
+          startDeckQuiz(appData.decks[0].id, true);
+          return;
+        }
+      }
+      currentTab = tab;
+      updateNavHighlight();
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateNavHighlight() {
+      const activeKey = currentTab === 'summary' ? 'quiz' : currentTab;
+      document.querySelectorAll('.nav-btn-desktop').forEach(btn => {
+        const isActive = btn.dataset.nav === activeKey;
+        btn.className = 'nav-btn-desktop flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition ' +
+          (isActive
+            ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
+            : 'text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800');
+      });
+      document.querySelectorAll('.nav-btn-mobile').forEach(btn => {
+        const isActive = btn.dataset.nav === activeKey;
+        btn.className = 'nav-btn-mobile relative flex flex-col items-center justify-center py-1.5 rounded-xl transition-colors ' +
+          (isActive
+            ? 'text-indigo-600 dark:text-indigo-400'
+            : 'text-slate-500 dark:text-slate-400');
+      });
+    }
+
+    function render() {
+      const main = document.getElementById('app-main');
+      const mobileHeaderAction = document.getElementById('mobile-header-action');
+      mobileHeaderAction.innerHTML = '';
+
+      if (currentTab === 'decks') {
+        main.innerHTML = renderDecksView();
+      } else if (currentTab === 'import') {
+        main.innerHTML = renderImportView();
+      } else if (currentTab === 'quiz') {
+        main.innerHTML = renderQuizView();
+        mobileHeaderAction.innerHTML = `
+          <button onclick="exitQuiz()" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+            結束測驗
+          </button>
+        `;
+      } else if (currentTab === 'notebook') {
+        main.innerHTML = renderNotebookView();
+      } else if (currentTab === 'summary') {
+        main.innerHTML = renderSummaryView();
+      }
+
+      updateBadges();
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+      attachListeners();
+    }
+
+    // =========================================================================
+    // 7. View 1: 首頁 / 題庫
+    // =========================================================================
+    function renderDecksView() {
+      const s = getStats();
+      return `
+        <div class="animate-fade-in space-y-6">
+          <!-- Hero Stats Banner -->
+          <div class="bg-gradient-to-br from-indigo-600 via-indigo-600 to-violet-600 rounded-3xl p-6 text-white shadow-lg shadow-indigo-500/15">
+            <div class="flex items-start justify-between gap-4">
+              <div>
+                <p class="text-indigo-100 text-xs font-semibold tracking-wider uppercase mb-1">Personal Smart Vocab</p>
+                <h2 class="text-2xl font-bold tracking-tight">單字片語特訓</h2>
+                <p class="text-indigo-100/90 text-sm mt-1">已內建 112學測、學測模擬考＋113學測、Analytical English 三大題庫。</p>
+              </div>
+              <button onclick="setTab('import')" class="shrink-0 bg-white/15 hover:bg-white/25 text-white text-xs font-semibold px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                新增
+              </button>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3 mt-6">
+              <div class="bg-white/15 backdrop-blur-sm rounded-2xl p-3 text-center">
+                <div class="text-2xl font-extrabold">${s.total}</div>
+                <div class="text-[11px] text-indigo-100 mt-0.5">總字數</div>
+              </div>
+              <button onclick="openNotebookWithFilter('starred')" class="bg-white/15 hover:bg-white/25 backdrop-blur-sm rounded-2xl p-3 text-center transition">
+                <div class="text-2xl font-extrabold text-amber-300">${s.starred}</div>
+                <div class="text-[11px] text-indigo-100 mt-0.5">⭐ 星號標記</div>
+              </button>
+              <button onclick="openNotebookWithFilter('wrong')" class="bg-white/15 hover:bg-white/25 backdrop-blur-sm rounded-2xl p-3 text-center transition">
+                <div class="text-2xl font-extrabold text-rose-200">${s.wrong}</div>
+                <div class="text-[11px] text-indigo-100 mt-0.5">❌ 錯題紀錄</div>
+              </button>
+            </div>
+          </div>
+
+          ${s.wrong > 0 ? `
+            <div class="bg-red-50 dark:bg-red-950/30 border border-red-200/80 dark:border-red-900/60 rounded-2xl p-4 flex items-center justify-between gap-4">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-red-100 dark:bg-red-900/60 text-red-500 dark:text-red-300 flex items-center justify-center shrink-0">
+                  <i data-lucide="target" class="w-5 h-5"></i>
+                </div>
+                <div class="min-w-0">
+                  <h3 class="font-bold text-slate-900 dark:text-white text-sm">錯題特訓區</h3>
+                  <p class="text-xs text-slate-600 dark:text-slate-400 truncate">目前共有 ${s.wrong} 個待加強單字／片語</p>
+                </div>
+              </div>
+              <button onclick="startWrongQuizQuick()" class="shrink-0 bg-red-500 hover:bg-red-600 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm transition">
+                複習錯題
+              </button>
+            </div>
+          ` : ''}
+
+          <!-- Decks Grid -->
+          <div class="space-y-3">
+            <h3 class="font-bold text-base text-slate-900 dark:text-white flex items-center gap-2 px-1">
+              <i data-lucide="library" class="w-4 h-4 text-indigo-600 dark:text-indigo-400"></i>
+              我的題庫 (${appData.decks.length})
+            </h3>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${appData.decks.map(deck => {
+                const wordCount = deck.items.filter(i => i.type !== 'phrase').length;
+                const phraseCount = deck.items.filter(i => i.type === 'phrase').length;
+                const wrongInDeck = deck.items.filter(i => (appData.notebook[i.id]?.wrongCount || 0) > 0).length;
+                return `
+                  <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-all flex flex-col justify-between gap-4">
+                    <div>
+                      <div class="flex items-start justify-between gap-2">
+                        <h4 class="font-bold text-lg text-slate-900 dark:text-white leading-snug break-words">${escapeHtml(deck.name)}</h4>
+                        <div class="flex items-center gap-1 shrink-0">
+                          <button onclick="openRenameModal('${deck.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 transition" title="編輯／改標題">
+                            <i data-lucide="pencil" class="w-4 h-4"></i>
+                          </button>
+                          <button onclick="confirmDeleteDeck('${deck.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40 transition" title="刪除題庫">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                          </button>
+                        </div>
+                      </div>
+                      <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${escapeHtml(deck.description || '自訂匯入題庫')}</p>
+                      <div class="flex flex-wrap gap-2 mt-3">
+                        <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                          共 ${deck.items.length} 題
+                        </span>
+                        <span class="text-[11px] font-medium px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300">
+                          單字 ${wordCount} / 片語 ${phraseCount}
+                        </span>
+                        ${wrongInDeck > 0 ? `
+                          <span class="text-[11px] font-medium px-2.5 py-1 rounded-full bg-red-50 text-red-600 dark:bg-red-950/50 dark:text-red-300">
+                            錯題 ${wrongInDeck}
+                          </span>
+                        ` : ''}
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+                      <button onclick="startDeckQuiz('${deck.id}', true)" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold py-2.5 rounded-xl flex items-center justify-center gap-2 transition">
+                        <i data-lucide="play" class="w-4 h-4"></i>
+                        開始測驗
+                      </button>
+                      <button onclick="startDeckQuiz('${deck.id}', false)" class="px-3.5 py-2.5 rounded-xl text-sm font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 transition" title="依原順序測驗">
+                        順序
+                      </button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 8. View 2: 快速貼上建題
+    // =========================================================================
+    function renderImportView() {
+      return `
+        <div class="animate-fade-in space-y-6">
+          <div>
+            <h2 class="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <i data-lucide="plus-circle" class="w-5 h-5 text-indigo-600 dark:text-indigo-400"></i>
+              快速貼上建題
+            </h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
+              直接貼上「英文 - 中文」單字清單（一行一題），立刻建立新題庫並開始測驗。
+            </p>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+            <div>
+              <label for="quick-deck-name" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">新題庫名稱</label>
+              <input id="quick-deck-name" type="text" value="${escapeHtml(importState.deckName)}" placeholder="例如：111年學測英文科單字" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+
+            <div>
+              <label for="quick-paste-area" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">貼上單字清單（支援 -、: 或 Tab 分隔）</label>
+              <textarea id="quick-paste-area" rows="8" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 px-3.5 py-3 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="tolerate - 忍受，容忍&#10;burn the midnight oil - 熬夜讀書&#10;vulnerable: 易受傷害的">${escapeHtml(importState.pasteText)}</textarea>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <button onclick="createDeckFromPaste(false)" class="flex-1 py-3 rounded-xl font-semibold text-sm bg-slate-100 hover:bg-slate-200 text-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-100 transition">
+                僅建立題庫
+              </button>
+              <button onclick="createDeckFromPaste(true)" class="flex-1 py-3 rounded-xl font-semibold text-sm bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm flex items-center justify-center gap-2 transition">
+                <i data-lucide="play" class="w-4 h-4"></i>
+                建立並立即測驗
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function createDeckFromPaste(startNow) {
+      const nameEl = document.getElementById('quick-deck-name');
+      const areaEl = document.getElementById('quick-paste-area');
+      const rawText = (areaEl?.value || '').trim();
+      const deckName = (nameEl?.value || '').trim() || `自訂題庫 (${new Date().getMonth() + 1}/${new Date().getDate()})`;
+
+      if (!rawText) {
+        showToast('請先輸入「英文 - 中文」單字清單', 'danger');
+        return;
+      }
+
+      const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const items = [];
+      lines.forEach((line, idx) => {
+        const cleaned = line.replace(/^[-*•\d.)\s]+/, '');
+        const match = cleaned.split(/\s*[-–—:：|\t]\s*/);
+        if (match.length >= 2) {
+          const en = match[0].trim();
+          const zh = match.slice(1).join(' - ').trim();
+          if (en && zh) {
+            items.push({
+              id: `custom-${Date.now()}-${idx}`,
+              en,
+              zh,
+              type: en.includes(' ') ? 'phrase' : 'word'
+            });
+          }
+        }
+      });
+
+      if (items.length === 0) {
+        showToast('找不到符合「英文 - 中文」格式的項目', 'danger');
+        return;
+      }
+
+      const newDeck = {
+        id: `deck-custom-${Date.now()}`,
+        name: deckName,
+        description: `手動快速新增（${items.length} 題）`,
+        isCustom: true,
+        createdAt: Date.now(),
+        items
+      };
+      appData.decks.unshift(newDeck);
+      saveData();
+
+      importState.pasteText = '';
+      importState.deckName = '';
+      showToast(`已成功建立「${deckName}」(${items.length} 題)`, 'success');
+
+      if (startNow) {
+        startDeckQuiz(newDeck.id, true);
+      } else {
+        setTab('decks');
+      }
+    }
+
+    // =========================================================================
+    // 9. View 3: 獨立記事本
+    // =========================================================================
+    function renderNotebookView() {
+      const allEntries = Object.values(appData.notebook);
+      const starredCount = allEntries.filter(e => e.starred).length;
+      const wrongCount = allEntries.filter(e => (e.wrongCount || 0) > 0).length;
+
+      let filtered = allEntries;
+      if (nbFilter === 'starred') filtered = filtered.filter(e => e.starred);
+      if (nbFilter === 'wrong') filtered = filtered.filter(e => (e.wrongCount || 0) > 0);
+      if (nbSearch.trim()) {
+        const q = nbSearch.trim().toLowerCase();
+        filtered = filtered.filter(e =>
+          e.en.toLowerCase().includes(q) ||
+          e.zh.toLowerCase().includes(q) ||
+          (e.memo || '').toLowerCase().includes(q) ||
+          (e.source || '').toLowerCase().includes(q)
+        );
+      }
+      filtered.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+
+      return `
+        <div class="animate-fade-in space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <i data-lucide="book-marked" class="w-5 h-5 text-amber-500"></i>
+                獨立記事本
+              </h2>
+              <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+                自動收集測驗中的 ⭐ 星號標記與 ❌ 錯題紀錄
+              </p>
+            </div>
+            <button onclick="startNotebookQuiz()" ${filtered.length === 0 ? 'disabled' : ''} class="shrink-0 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-white font-semibold text-sm px-5 py-2.5 rounded-xl shadow-sm flex items-center justify-center gap-2 transition">
+              <i data-lucide="play" class="w-4 h-4"></i>
+              開始記事本測驗 (${filtered.length})
+            </button>
+          </div>
+
+          <div class="space-y-3">
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+              <button onclick="setNbFilter('all')" class="shrink-0 px-3.5 py-2 rounded-full text-xs font-semibold transition ${nbFilter === 'all' ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900' : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800'}">
+                全部 (${allEntries.length})
+              </button>
+              <button onclick="setNbFilter('starred')" class="shrink-0 px-3.5 py-2 rounded-full text-xs font-semibold transition ${nbFilter === 'starred' ? 'bg-amber-500 text-white' : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800'}">
+                ⭐ 星號標記 (${starredCount})
+              </button>
+              <button onclick="setNbFilter('wrong')" class="shrink-0 px-3.5 py-2 rounded-full text-xs font-semibold transition ${nbFilter === 'wrong' ? 'bg-red-500 text-white' : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800'}">
+                ❌ 錯題紀錄 (${wrongCount})
+              </button>
+            </div>
+
+            <div class="relative">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input id="nb-search-input" type="text" value="${escapeHtml(nbSearch)}" placeholder="搜尋英文、中文、題庫來源或備註..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+          </div>
+
+          ${filtered.length === 0 ? `
+            <div class="bg-white dark:bg-slate-900 rounded-3xl p-10 text-center border border-slate-200 dark:border-slate-800">
+              <div class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                <i data-lucide="inbox" class="w-6 h-6"></i>
+              </div>
+              <p class="font-semibold text-slate-700 dark:text-slate-200">目前沒有符合條件的紀錄</p>
+              <p class="text-xs text-slate-400 mt-1">測驗時點擊右上角的星星按鈕，或答錯的單字都會自動收錄到這裡。</p>
+            </div>
+          ` : `
+            <div class="space-y-3">
+              ${filtered.map(item => `
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+                  <div class="flex items-start justify-between gap-3">
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-2 flex-wrap">
+                        <span class="font-bold text-base sm:text-lg text-slate-900 dark:text-white">${escapeHtml(item.en)}</span>
+                        <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${item.type === 'phrase' ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'}">${item.type === 'phrase' ? '片語' : '單字'}</span>
+                        ${(item.wrongCount || 0) > 0 ? `
+                          <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-red-50 text-red-600 dark:bg-red-950/50 dark:text-red-300">
+                            錯 ${item.wrongCount} 次
+                          </span>
+                        ` : ''}
+                      </div>
+                      <p class="text-sm font-medium text-slate-700 dark:text-slate-300 mt-1">${escapeHtml(item.zh)}</p>
+                      ${item.source ? `<p class="text-[11px] text-slate-400 mt-1">來源：${escapeHtml(item.source)}</p>` : ''}
+                    </div>
+
+                    <div class="flex items-center gap-1 shrink-0">
+                      <button onclick="toggleNotebookStar('${item.id}')" class="p-2 rounded-xl transition ${item.starred ? 'text-amber-500 bg-amber-50 dark:bg-amber-950/40' : 'text-slate-300 hover:text-amber-400 hover:bg-slate-100 dark:hover:bg-slate-800'}" title="${item.starred ? '取消星號' : '加入星號'}">
+                        <i data-lucide="star" class="w-5 h-5 ${item.starred ? 'fill-current' : ''}"></i>
+                      </button>
+                      <button onclick="deleteNotebookItem('${item.id}')" class="p-2 rounded-xl text-slate-300 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40 transition" title="移除">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                      </button>
+                    </div>
+                  </div>
+
+                  <input type="text" value="${escapeHtml(item.memo || '')}" onchange="updateItemMemo('${item.id}', this.value)" placeholder="填寫個人記憶備註或聯想口訣（自動儲存）..." class="w-full text-xs px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 10. View 4: 英中配對測驗
+    // =========================================================================
+    function startDeckQuiz(deckId, shouldShuffle = true) {
+      const deck = appData.decks.find(d => d.id === deckId);
+      if (!deck || deck.items.length === 0) return;
+      initQuiz(deck.name, deck.name, deck.items, shouldShuffle);
+    }
+
+    function startWrongQuizQuick() {
+      const wrongItems = Object.values(appData.notebook).filter(e => (e.wrongCount || 0) > 0);
+      if (wrongItems.length === 0) {
+        showToast('目前沒有錯題喔！', 'success');
+        return;
+      }
+      initQuiz('錯題特訓模式', '記事本錯題', wrongItems, true);
+    }
+
+    function startNotebookQuiz() {
+      const allEntries = Object.values(appData.notebook);
+      let items = allEntries;
+      let label = '記事本全部';
+      if (nbFilter === 'starred') {
+        items = allEntries.filter(e => e.starred);
+        label = '記事本星號標記';
+      } else if (nbFilter === 'wrong') {
+        items = allEntries.filter(e => (e.wrongCount || 0) > 0);
+        label = '記事本錯題紀錄';
+      }
+      if (nbSearch.trim()) {
+        const q = nbSearch.trim().toLowerCase();
+        items = items.filter(e => e.en.toLowerCase().includes(q) || e.zh.toLowerCase().includes(q));
+      }
+      if (items.length === 0) {
+        showToast('沒有可以測驗的項目', 'danger');
+        return;
+      }
+      initQuiz(label, label, items, true);
+    }
+
+    function initQuiz(title, sourceName, items, shouldShuffle) {
+      quiz = {
+        active: true,
+        title,
+        sourceName,
+        items: shouldShuffle ? shuffleArray(items) : [...items],
+        currentIndex: 0,
+        options: [],
+        answered: false,
+        selectedIndex: -1,
+        score: 0,
+        streak: 0,
+        maxStreak: 0,
+        missedThisRun: []
+      };
+      prepareOptions();
+      setTab('quiz');
+    }
+
+    function prepareOptions() {
+      const current = quiz.items[quiz.currentIndex];
+      const pool = getAllKnownItems().filter(i => i.id !== current.id && i.zh !== current.zh);
+      const sameType = shuffleArray(pool.filter(i => i.type === current.type));
+      const otherType = shuffleArray(pool.filter(i => i.type !== current.type));
+      const distractors = [];
+      for (const c of [...sameType, ...otherType]) {
+        if (distractors.length >= 3) break;
+        if (!distractors.some(d => d.zh === c.zh)) distractors.push(c);
+      }
+      const fallback = ['暫無釋義', '與題意無關', '以上皆非'];
+      while (distractors.length < 3) {
+        distractors.push({ zh: fallback[distractors.length] });
+      }
+      quiz.options = shuffleArray([
+        { zh: current.zh, isCorrect: true },
+        ...distractors.map(d => ({ zh: d.zh, isCorrect: false }))
+      ]);
+      quiz.answered = false;
+      quiz.selectedIndex = -1;
+    }
+
+    function renderQuizView() {
+      if (!quiz.active || quiz.items.length === 0) {
+        return `<div class="text-center py-12"><button onclick="setTab('decks')" class="bg-indigo-600 text-white px-5 py-2.5 rounded-xl font-semibold">回題庫選擇測驗</button></div>`;
+      }
+      const current = quiz.items[quiz.currentIndex];
+      const total = quiz.items.length;
+      const pct = Math.round(((quiz.currentIndex + (quiz.answered ? 1 : 0)) / total) * 100);
+      const isStarred = Boolean(appData.notebook[current.id]?.starred);
+
+      return `
+        <div class="animate-fade-in max-w-2xl mx-auto space-y-5">
+          <div class="flex items-center justify-between gap-3">
+            <button onclick="exitQuiz()" class="hidden md:inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-slate-900 dark:hover:text-white transition">
+              <i data-lucide="arrow-left" class="w-4 h-4"></i>
+              結束測驗
+            </button>
+            <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 truncate max-w-[180px] sm:max-w-xs">${escapeHtml(quiz.title)}</div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2.5 py-1 rounded-full">
+                對 ${quiz.score}
+              </span>
+              <span class="text-xs font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 px-2.5 py-1 rounded-full">
+                ${quiz.currentIndex + 1} / ${total}
+              </span>
+            </div>
+          </div>
+
+          <div class="h-2 w-full bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+            <div class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+          </div>
+
+          <!-- Question Card -->
+          <div class="relative bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-10 border border-slate-200 dark:border-slate-800 shadow-sm text-center space-y-3">
+            <button id="quiz-star-btn" onclick="handleQuizStar()" class="absolute top-4 right-4 p-2.5 rounded-2xl transition ${isStarred ? 'text-amber-500 bg-amber-50 dark:bg-amber-950/40' : 'text-slate-300 hover:text-amber-400 hover:bg-slate-100 dark:hover:bg-slate-800'}" title="${isStarred ? '已收藏' : '加入星號記事本'}">
+              <i data-lucide="star" class="w-6 h-6 ${isStarred ? 'fill-current' : ''}"></i>
+            </button>
+
+            <span class="inline-flex items-center text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full ${current.type === 'phrase' ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300' : 'bg-indigo-50 text-indigo-600 dark:bg-indigo-950/50 dark:text-indigo-300'}">
+              ${current.type === 'phrase' ? '片語' : '單字'}
+            </span>
+
+            <div class="py-4 sm:py-6">
+              <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight break-words">
+                ${escapeHtml(current.en)}
+              </h2>
+            </div>
+
+            <p class="text-xs text-slate-400">請選出正確的中文釋義</p>
+          </div>
+
+          <!-- Options -->
+          <div class="grid grid-cols-1 gap-3">
+            ${quiz.options.map((opt, idx) => {
+              let cls = 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-indigo-400 text-slate-800 dark:text-slate-100';
+              let icon = '';
+              if (quiz.answered) {
+                if (opt.isCorrect) {
+                  cls = 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-500 text-emerald-800 dark:text-emerald-200 ring-1 ring-emerald-500';
+                  icon = '<i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-500 shrink-0"></i>';
+                } else if (idx === quiz.selectedIndex) {
+                  cls = 'bg-red-50 dark:bg-red-950/40 border-red-500 text-red-800 dark:text-red-200 ring-1 ring-red-500 animate-shake';
+                  icon = '<i data-lucide="x-circle" class="w-5 h-5 text-red-500 shrink-0"></i>';
+                } else {
+                  cls = 'bg-slate-50 dark:bg-slate-900/50 border-slate-200/70 dark:border-slate-800/70 text-slate-400 dark:text-slate-600';
+                }
+              }
+              return `
+                <button onclick="selectOption(${idx})" ${quiz.answered ? 'disabled' : ''} class="w-full text-left px-5 py-4 rounded-2xl border-2 font-medium text-base transition-all flex items-center justify-between gap-3 ${cls}">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <span class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 text-xs font-bold flex items-center justify-center shrink-0">
+                      ${String.fromCharCode(65 + idx)}
+                    </span>
+                    <span class="leading-snug">${escapeHtml(opt.zh)}</span>
+                  </div>
+                  ${icon}
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          ${quiz.answered ? `
+            <div class="pt-1 animate-fade-in">
+              <button onclick="nextQuestion()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 rounded-2xl shadow-md flex items-center justify-center gap-2 transition">
+                <span>${quiz.currentIndex + 1 >= total ? '查看測驗結果' : '下一題'}</span>
+                <i data-lucide="arrow-right" class="w-5 h-5"></i>
+              </button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function handleQuizStar() {
+      const current = quiz.items[quiz.currentIndex];
+      const nowStarred = toggleStarItem(current, current.source || quiz.sourceName);
+      const btn = document.getElementById('quiz-star-btn');
+      if (btn) {
+        btn.classList.remove('animate-star-pop');
+        void btn.offsetWidth;
+        if (nowStarred) {
+          btn.className = 'absolute top-4 right-4 p-2.5 rounded-2xl transition animate-star-pop text-amber-500 bg-amber-50 dark:bg-amber-950/40';
+          btn.innerHTML = '<i data-lucide="star" class="w-6 h-6 fill-current"></i>';
+          showToast('⭐ 已加入星號記事本', 'amber');
+        } else {
+          btn.className = 'absolute top-4 right-4 p-2.5 rounded-2xl transition text-slate-300 hover:text-amber-400 hover:bg-slate-100 dark:hover:bg-slate-800';
+          btn.innerHTML = '<i data-lucide="star" class="w-6 h-6"></i>';
+          showToast('已取消星號標記');
+        }
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      }
+      updateBadges();
+    }
+
+    function selectOption(idx) {
+      if (quiz.answered) return;
+      quiz.answered = true;
+      quiz.selectedIndex = idx;
+      const chosen = quiz.options[idx];
+      const current = quiz.items[quiz.currentIndex];
+
+      if (chosen.isCorrect) {
+        quiz.score++;
+        quiz.streak++;
+        if (quiz.streak > quiz.maxStreak) quiz.maxStreak = quiz.streak;
+      } else {
+        quiz.streak = 0;
+        quiz.missedThisRun.push(current);
+        recordWrongItem(current, current.source || quiz.sourceName);
+        showToast('已自動加入記事本錯題區', 'danger');
+      }
+      render();
+    }
+
+    function nextQuestion() {
+      if (quiz.currentIndex + 1 >= quiz.items.length) {
+        quiz.active = false;
+        setTab('summary');
+      } else {
+        quiz.currentIndex++;
+        prepareOptions();
+        render();
+      }
+    }
+
+    function exitQuiz() {
+      if (quiz.active && quiz.currentIndex > 0) {
+        openConfirmModal('結束本次測驗？', '已標記的星星與錯題紀錄都會保留在記事本中。', () => {
+          quiz.active = false;
+          setTab('decks');
+        });
+      } else {
+        quiz.active = false;
+        setTab('decks');
+      }
+    }
+
+    // =========================================================================
+    // 11. View 5: Summary
+    // =========================================================================
+    function renderSummaryView() {
+      const total = quiz.items.length;
+      const acc = total > 0 ? Math.round((quiz.score / total) * 100) : 0;
+      const missedCount = quiz.missedThisRun.length;
+
+      return `
+        <div class="animate-fade-in max-w-2xl mx-auto space-y-6">
+          <div class="bg-white dark:bg-slate-900 rounded-3xl p-7 text-center border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+            <div class="w-16 h-16 rounded-2xl ${acc >= 80 ? 'bg-emerald-100 text-emerald-600' : 'bg-indigo-100 text-indigo-600'} flex items-center justify-center mx-auto">
+              <i data-lucide="${acc === 100 ? 'trophy' : 'award'}" class="w-8 h-8"></i>
+            </div>
+            <div>
+              <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white">
+                ${acc === 100 ? '太強了，100% 滿分！' : acc >= 80 ? '表現非常亮眼！' : '繼續加油，越練越熟！'}
+              </h2>
+              <p class="text-sm text-slate-500 mt-1">${escapeHtml(quiz.title)}</p>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3 max-w-md mx-auto pt-2">
+              <div class="bg-slate-50 dark:bg-slate-800/60 rounded-2xl p-3">
+                <div class="text-2xl font-extrabold text-indigo-600 dark:text-indigo-400">${quiz.score}/${total}</div>
+                <div class="text-xs text-slate-500">答對題數</div>
+              </div>
+              <div class="bg-slate-50 dark:bg-slate-800/60 rounded-2xl p-3">
+                <div class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">${acc}%</div>
+                <div class="text-xs text-slate-500">正確率</div>
+              </div>
+              <div class="bg-slate-50 dark:bg-slate-800/60 rounded-2xl p-3">
+                <div class="text-2xl font-extrabold text-amber-500">${quiz.maxStreak}</div>
+                <div class="text-xs text-slate-500">最高連勝</div>
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2.5 pt-4">
+              ${missedCount > 0 ? `
+                <button onclick="retryMissed()" class="flex-1 bg-red-500 hover:bg-red-600 text-white font-semibold py-3 rounded-xl transition flex items-center justify-center gap-2">
+                  <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                  只測驗剛才錯的題目 (${missedCount})
+                </button>
+              ` : ''}
+              <button onclick="openNotebookWithFilter('all')" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 rounded-xl transition">
+                前往記事本
+              </button>
+              <button onclick="setTab('decks')" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-200 font-semibold py-3 rounded-xl transition">
+                回首頁
+              </button>
+            </div>
+          </div>
+
+          ${missedCount > 0 ? `
+            <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200 dark:border-slate-800 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="font-bold text-slate-900 dark:text-white">❌ 本次錯題 (${missedCount})</h3>
+                <span class="text-xs text-red-500 font-medium">已自動加入記事本</span>
+              </div>
+              <div class="divide-y divide-slate-100 dark:divide-slate-800">
+                ${quiz.missedThisRun.map(it => `
+                  <div class="py-3 flex items-center justify-between gap-3">
+                    <span class="font-bold text-slate-900 dark:text-white">${escapeHtml(it.en)}</span>
+                    <span class="text-sm text-slate-600 dark:text-slate-300 text-right">${escapeHtml(it.zh)}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function retryMissed() {
+      initQuiz('剛才錯的題目重測', quiz.sourceName, quiz.missedThisRun, true);
+    }
+
+    // =========================================================================
+    // 12. Notebook & Deck Actions
+    // =========================================================================
+    function openNotebookWithFilter(f) {
+      nbFilter = f;
+      setTab('notebook');
+    }
+
+    function setNbFilter(f) {
+      nbFilter = f;
+      render();
+    }
+
+    function toggleNotebookStar(id) {
+      const item = appData.notebook[id];
+      if (!item) return;
+      item.starred = !item.starred;
+      item.updatedAt = Date.now();
+      saveData();
+      showToast(item.starred ? '⭐ 已加入星號標記' : '已取消星號標記', item.starred ? 'amber' : 'default');
+      render();
+    }
+
+    function deleteNotebookItem(id) {
+      openConfirmModal('確定移除？', '確定要將此項目從記事本中移除嗎？', () => {
+        delete appData.notebook[id];
+        saveData();
+        showToast('已從記事本移除');
+        render();
+      });
+    }
+
+    function updateItemMemo(id, value) {
+      if (appData.notebook[id]) {
+        appData.notebook[id].memo = value;
+        appData.notebook[id].updatedAt = Date.now();
+        saveData();
+        showToast('備註已儲存', 'success');
+      }
+    }
+
+    function confirmDeleteDeck(deckId) {
+      const deck = appData.decks.find(d => d.id === deckId);
+      if (!deck) return;
+      openConfirmModal('刪除題庫', `確定要刪除「${deck.name}」嗎？`, () => {
+        appData.decks = appData.decks.filter(d => d.id !== deckId);
+        saveData();
+        showToast('已刪除題庫');
+        render();
+      });
+    }
+
+    function attachListeners() {
+      const searchInput = document.getElementById('nb-search-input');
+      if (searchInput) {
+        searchInput.addEventListener('input', (e) => {
+          nbSearch = e.target.value;
+          const pos = e.target.selectionStart;
+          render();
+          const newInput = document.getElementById('nb-search-input');
+          if (newInput) {
+            newInput.focus();
+            newInput.setSelectionRange(pos, pos);
+          }
+        });
+      }
+    }
+
+    document.querySelectorAll('[data-nav]').forEach(btn => {
+      btn.addEventListener('click', () => setTab(btn.dataset.nav));
+    });
+
+    // Safe Boot
+    updateNavHighlight();
+    render();
+  </script>
+</body>
+</html>
